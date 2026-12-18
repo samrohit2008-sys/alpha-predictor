@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpha Predictor – Used Car Price Prediction</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>α</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="alpha">α</span> Alpha Predictor</div>
+    <div class="tag">Used car price intelligence</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>What is your car <em>really</em> worth?</h1>
+      <p>Alpha Predictor learns from {{ meta.rows }} real used-car sales to estimate a fair selling price in seconds.</p>
+    </section>
+
+    <div class="grid">
+      <form id="form" class="card" autocomplete="off">
+        <h2>Car details</h2>
+
+        <label>Car model
+          <select id="car" name="car">
+            <option value="">Select a model (auto-fills price)</option>
+            {% for c in cars %}
+            <option value="{{ c.price }}">{{ c.name|title }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <div class="row">
+          <label>Showroom price (₹ lakh)
+            <input type="number" id="present_price" step="0.01" min="0.1" max="200" required placeholder="e.g. 7.5">
+          </label>
+          <label>Year of purchase
+            <input type="number" id="year" min="{{ meta.year_min }}" max="{{ current_year }}" value="2016" required>
+          </label>
+        </div>
+
+        <div class="row">
+          <label>Kilometres driven
+            <input type="number" id="kms" min="0" max="1000000" step="100" value="30000" required>
+          </label>
+          <label>Previous owners
+            <select id="owner">
+              <option value="0">First owner</option>
+              <option value="1">Second owner</option>
+              <option value="3">Third or more</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row">
+          <label>Fuel type
+            <select id="fuel">
+              <option>Petrol</option><option>Diesel</option><option>CNG</option>
+            </select>
+          </label>
+          <label>Transmission
+            <select id="transmission">
+              <option>Manual</option><option>Automatic</option>
+            </select>
+          </label>
+        </div>
+
+        <label>Seller type
+          <select id="seller">
+            <option>Dealer</option><option>Individual</option>
+          </select>
+        </label>
+
+        <button type="submit" id="go">Predict price</button>
+        <p class="err" id="err" hidden></p>
+      </form>
+
+      <aside class="card result" id="result">
+        <div class="idle" id="idle">
+          <div class="big-alpha">α</div>
+          <p>Fill in the details and press <b>Predict price</b> to see your estimate.</p>
+        </div>
+
+        <div class="out" id="out" hidden>
+          <div class="label">Estimated selling price</div>
+          <div class="price"><span>₹</span><b id="price">0</b><small>lakh</small></div>
+          <div class="inr" id="inr"></div>
+
+          <div class="range">
+            <div class="bar"><i id="marker"></i></div>
+            <div class="ends"><span id="low"></span><span>likely range</span><span id="high"></span></div>
+          </div>
+
+          <div class="stat">
+            <div><b id="retained">0%</b><span>of showroom price retained</span></div>
+            <div><b id="age">0</b><span>years old</span></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      Model: {{ meta.best_model }} · R² {{ meta.metrics[meta.best_model].test_r2 }} · average error ≈ ₹{{ meta.metrics[meta.best_model].test_mae_lakhs }} lakh.
+      Estimates are indicative, not a formal valuation.
+    </footer>
+  </main>
+
+  <script>window.CURRENT_YEAR = {{ current_year }};</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
